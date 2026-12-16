@@ -229,6 +229,53 @@ export function AdminPortal({ user, onUserUpdated, onLogout }: AdminPortalProps)
             </p>
           </div>
 
+          {pendingUsers.length > 0 && (
+            <div className="card border-amber-400/60 bg-amber-500/10 p-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-bold text-amber-700 dark:text-amber-300">
+                  <Bell className="h-5 w-5 animate-bounce" />
+                  <span>
+                    {pendingUsers.length} New Verification {pendingUsers.length === 1 ? 'Request' : 'Requests'} Waiting for Approval
+                  </span>
+                </div>
+                <button type="button" onClick={() => setTab('approvals')} className="btn-secondary py-1 text-xs">
+                  View All in Approvals
+                </button>
+              </div>
+              <div className="space-y-2">
+                {pendingUsers.map((u) => (
+                  <div
+                    key={u.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2.5 text-xs"
+                  >
+                    <div>
+                      <span className="font-bold">{u.full_name}</span>{' '}
+                      <span className="capitalize text-[var(--text-secondary)]">({u.role})</span> •{' '}
+                      <span>{u.email}</span> •{' '}
+                      <span className="text-[var(--text-secondary)]">{u.branch || 'No branch'}</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleApproval(u.id, 'approved')}
+                        className="btn-primary py-1 text-xs"
+                      >
+                        <Check className="h-3.5 w-3.5" /> Accept &amp; Notify
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleApproval(u.id, 'rejected')}
+                        className="btn-secondary py-1 text-xs text-red-600"
+                      >
+                        <X className="h-3.5 w-3.5" /> Reject
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { label: 'Total Students', val: students.length, icon: <GraduationCap className="h-5 w-5 text-sky-600" />, go: 'students' },

@@ -52,6 +52,20 @@ async function logActivity(user, action, details = '') {
   });
 }
 
+async function createNotification({ recipient_email, recipient_role, title, message, type = 'info' }) {
+  try {
+    await supabase.from('notifications').insert({
+      recipient_email: String(recipient_email).toLowerCase(),
+      recipient_role,
+      title,
+      message,
+      type,
+    });
+  } catch {
+    // Ignore if notifications table has not been created yet
+  }
+}
+
 async function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : '';
@@ -176,13 +190,40 @@ app.post('/api/auth/register', async (req, res) => {
     if (profErr) return res.status(400).json({ error: profErr.message });
 
     await logActivity(profile, 'Account Registered', `Status: ${approvalStatus}`);
+
+    if (approvalStatus === 'pending') {
+      const adminEmail = process.env.ADMIN_EMAIL || 'admin.7492@eduportal.edu';
+      await createNotification({
+        recipient_email: adminEmail,
+        recipient_role: 'admin',
+        title: `New ${role} verification request`,
+        message: `${profile.full_name} (${cleanEmail}) registered as ${role} (${profile.branch || 'General'}) and is waiting for your approval.`,
+        type: 'pending',
+      });
+      await createNotification({
+        recipient_email: cleanEmail,
+        recipient_role: role,
+        title: 'Verification Pending',
+        message: 'Your registration has been sent to the college Admin for verification.',
+        type: 'pending',
+      });
+    } else {
+      await createNotification({
+        recipient_email: cleanEmail,
+        recipient_role: role,
+        title: 'Account Verified',
+        message: `Your ${role} account is pre-approved! You can sign in right away.`,
+        type: 'approved',
+      });
+    }
+
     res.status(201).json({
       user: profile,
       approved: approvalStatus === 'approved',
       message:
         approvalStatus === 'approved'
           ? 'Account created and verified! You can sign in now.'
-          : 'Account created! Waiting for Admin approval before you can sign in.',
+          : 'Account created! Admin has been notified to verify your college membership.',
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -243,6 +284,51 @@ app.post('/api/auth/login', async (req, res) => {
 
 app.get('/api/auth/me', requireAuth, (req, res) => {
   res.json({ user: req.user });
+});
+
+// Public verification status & notification check for pending/approved/rejected registrants
+app.get('/api/auth/status', async (req, res) => {
+  const rawEmail = String(req.query.email || '').trim().toLowerCase();
+  if (!rawEmail) return res.status(400).json({ error: 'Email is required' });
+
+  const { data: user, error } = await supabase
+    .from('users')
+    .select('id, email, full_name, role, approval_status, branch, semester, updated_at')
+    .eq('email', rawEmail)
+    .maybeSingle();
+
+  if (error) return res.status(400).json({ error: error.message });
+  if (!user) return res.status(404).json({ error: 'No registration found for this email' });
+
+  const { data: notifs } = await supabase
+    .from('notifications')
+    .select('*')
+    .eq('recipient_email', rawEmail)
+    .order('created_at', { ascending: false })
+    .limit(5);
+
+  res.json({ user, notifications: notifs || [] });
+});
+
+app.get('/api/notifications', requireAuth, async (req, res) => {
+  let query = supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(20);
+  if (req.user.role === 'admin') {
+    query = query.or(`recipient_email.eq.${req.user.email},recipient_role.eq.admin`);
+  } else {
+    query = query.eq('recipient_email', req.user.email);
+  }
+  const { data, error } = await query;
+  if (error) return res.json([]);
+  res.json(data || []);
+});
+
+app.patch('/api/notifications/read', requireAuth, async (req, res) => {
+  if (req.user.role === 'admin') {
+    await supabase.from('notifications').update({ is_read: true }).eq('recipient_role', 'admin');
+  } else {
+    await supabase.from('notifications').update({ is_read: true }).eq('recipient_email', req.user.email);
+  }
+  res.json({ ok: true });
 });
 
 app.post('/api/auth/change-password', requireAuth, async (req, res) => {
@@ -326,6 +412,25 @@ app.patch('/api/admin/users/:id/approval', requireAuth, requireRole('admin'), as
   if (error) return res.status(400).json({ error: error.message });
 
   await logActivity(req.user, 'User Approval Updated', `${data.email} -> ${approval_status}`);
+
+  if (approval_status === 'approved') {
+    await createNotification({
+      recipient_email: data.email,
+      recipient_role: data.role,
+      title: 'Account Approved by Admin!',
+      message: `Your ${data.role} account (${data.email}) has been verified by the college Admin. You can now sign in with your email and password.`,
+      type: 'approved',
+    });
+  } else if (approval_status === 'rejected') {
+    await createNotification({
+      recipient_email: data.email,
+      recipient_role: data.role,
+      title: 'Account Registration Declined',
+      message: `Your ${data.role} registration (${data.email}) was declined by the college Admin.`,
+      type: 'rejected',
+    });
+  }
+
   res.json(data);
 });
 

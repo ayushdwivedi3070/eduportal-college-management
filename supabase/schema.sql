@@ -245,6 +245,18 @@ create table if not exists public.activity_logs (
   created_at timestamptz not null default now()
 );
 
+-- 17. Notifications (Admin & User verification notifications)
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  recipient_email text not null,
+  recipient_role text not null,
+  title text not null,
+  message text not null,
+  type text not null default 'info' check (type in ('pending', 'approved', 'rejected', 'info')),
+  is_read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
 -- Storage bucket for notes and assignment submissions
 insert into storage.buckets (id, name, public)
 values ('eduportal-files', 'eduportal-files', true)
