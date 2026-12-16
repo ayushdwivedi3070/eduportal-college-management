@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
+import nodemailer from 'nodemailer';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
@@ -63,6 +64,29 @@ async function createNotification({ recipient_email, recipient_role, title, mess
     });
   } catch {
     // Ignore if notifications table has not been created yet
+  }
+}
+
+async function sendEmailNotification({ to, subject, html }) {
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+  if (!user || !pass) {
+    return { sent: false, reason: 'SMTP_USER / SMTP_PASS not configured' };
+  }
+  try {
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: { user, pass },
+    });
+    await transporter.sendMail({
+      from: `"EduPortal College Management" <${user}>`,
+      to,
+      subject,
+      html,
+    });
+    return { sent: true };
+  } catch (err) {
+    return { sent: false, reason: err.message };
   }
 }
 
@@ -413,7 +437,7 @@ app.patch('/api/admin/users/:id/approval', requireAuth, requireRole('admin'), as
 
   await logActivity(req.user, 'User Approval Updated', `${data.email} -> ${approval_status}`);
 
-  if (approval_status === 'approved') {
+    if (approval_status === 'approved') {
     await createNotification({
       recipient_email: data.email,
       recipient_role: data.role,
@@ -431,7 +455,31 @@ app.patch('/api/admin/users/:id/approval', requireAuth, requireRole('admin'), as
     });
   }
 
-  res.json(data);
+  const appUrl = process.env.APP_URL || 'https://eduportal-college-management.onrender.com';
+  let emailResult = { sent: false };
+  if (approval_status === 'approved' || approval_status === 'rejected') {
+    const isApproved = approval_status === 'approved';
+    emailResult = await sendEmailNotification({
+      to: data.email,
+      subject: isApproved
+        ? 'EduPortal: Your College Account is Approved!'
+        : 'EduPortal: Account Registration Update',
+      html: isApproved
+        ? `<div style="font-family:sans-serif;max-width:520px;margin:auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;">
+            <h2 style="color:#05825b;">Welcome to EduPortal, ${data.full_name}!</h2>
+            <p>Good news! The college Administrator has verified and <strong>approved</strong> your <strong>${data.role}</strong> account.</p>
+            <p>You are now confirmed as part of the college and can sign in using your registered email (<strong>${data.email}</strong>) and password.</p>
+            <p style="margin-top:20px;"><a href="${appUrl}" style="background:#05825b;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold;">Sign In to EduPortal</a></p>
+          </div>`
+        : `<div style="font-family:sans-serif;max-width:520px;margin:auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;">
+            <h2 style="color:#dc2626;">Registration Update</h2>
+            <p>Hello ${data.full_name}, your <strong>${data.role}</strong> registration on EduPortal was declined by the college Administrator.</p>
+            <p>Please contact the college office if you believe this was a mistake.</p>
+          </div>`,
+    });
+  }
+
+  res.json({ ...data, emailSent: emailResult.sent });
 });
 
 app.delete('/api/admin/users/:id', requireAuth, requireRole('admin'), async (req, res) => {

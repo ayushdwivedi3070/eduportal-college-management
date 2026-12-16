@@ -59,6 +59,7 @@ export function AdminPortal({ user, onUserUpdated, onLogout }: AdminPortalProps)
 
   // Filters & Forms
   const [deptFilter, setDeptFilter] = useState('All');
+  const [adminToast, setAdminToast] = useState('');
 
   // Allowlist form
   const [alEmail, setAlEmail] = useState('');
@@ -137,10 +138,18 @@ export function AdminPortal({ user, onUserUpdated, onLogout }: AdminPortalProps)
   ];
 
   const handleApproval = async (id: string, approval_status: 'approved' | 'rejected' | 'pending') => {
-    await api(`/api/admin/users/${id}/approval`, {
+    const res = await api<{ email: string; emailSent?: boolean }>(`/api/admin/users/${id}/approval`, {
       method: 'PATCH',
       body: JSON.stringify({ approval_status }),
     });
+    setAdminToast(
+      `Updated ${res.email} -> ${approval_status}. ${
+        res.emailSent
+          ? 'Email + In-App notification sent!'
+          : 'In-App notification sent! (Configure SMTP_USER/SMTP_PASS in .env for automatic emails)'
+      }`
+    );
+    setTimeout(() => setAdminToast(''), 5000);
     loadAll();
   };
 
@@ -229,6 +238,12 @@ export function AdminPortal({ user, onUserUpdated, onLogout }: AdminPortalProps)
             </p>
           </div>
 
+          {adminToast && (
+            <div className="rounded-xl border border-emerald-400 bg-emerald-500/15 px-4 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              {adminToast}
+            </div>
+          )}
+
           {pendingUsers.length > 0 && (
             <div className="card border-amber-400/60 bg-amber-500/10 p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -269,6 +284,18 @@ export function AdminPortal({ user, onUserUpdated, onLogout }: AdminPortalProps)
                       >
                         <X className="h-3.5 w-3.5" /> Reject
                       </button>
+                      {u.phone && (
+                        <a
+                          href={`https://wa.me/${u.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                            `Hello ${u.full_name}, your EduPortal ${u.role} account (${u.email}) has been approved! You can now sign in at https://eduportal-college-management.onrender.com`
+                          )}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn-secondary py-1 text-xs text-emerald-600"
+                        >
+                          WhatsApp
+                        </a>
+                      )}
                     </div>
                   </div>
                 ))}

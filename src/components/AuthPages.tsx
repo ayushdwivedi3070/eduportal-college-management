@@ -48,14 +48,42 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
   const [statusData, setStatusData] = useState<StatusResult | null>(null);
   const [statusCheckInput, setStatusCheckInput] = useState('');
   const [showStatusChecker, setShowStatusChecker] = useState(false);
+  const [notifPerm, setNotifPerm] = useState<string>(() =>
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'denied'
+  );
 
-  const checkVerificationStatus = async (targetEmail: string) => {
+  const requestBrowserNotif = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    const perm = await Notification.requestPermission();
+    setNotifPerm(perm);
+  };
+
+  const checkVerificationStatus = async (targetEmail: string, prevStatus?: string) => {
     if (!targetEmail.trim()) return;
     try {
       const res = await api<StatusResult>(
         `/api/auth/status?email=${encodeURIComponent(targetEmail.trim().toLowerCase())}`
       );
       setStatusData(res);
+      if (
+        prevStatus === 'pending' &&
+        (res.user.approval_status === 'approved' || res.user.approval_status === 'rejected') &&
+        typeof window !== 'undefined' &&
+        'Notification' in window &&
+        Notification.permission === 'granted'
+      ) {
+        new Notification(
+          res.user.approval_status === 'approved'
+            ? 'EduPortal: Account Approved!'
+            : 'EduPortal: Registration Update',
+          {
+            body:
+              res.user.approval_status === 'approved'
+                ? `Welcome ${res.user.full_name}! Admin approved your ${res.user.role} account. You can sign in now.`
+                : `Your ${res.user.role} registration was declined by the Admin.`,
+          }
+        );
+      }
       if (res.user.approval_status === 'approved') {
         localStorage.removeItem('eduportal_pending_email');
       }
@@ -68,10 +96,10 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
     if (role === 'admin' || !trackedEmail) return;
     checkVerificationStatus(trackedEmail);
     const id = setInterval(() => {
-      checkVerificationStatus(trackedEmail);
+      checkVerificationStatus(trackedEmail, statusData?.user.approval_status);
     }, 5000);
     return () => clearInterval(id);
-  }, [trackedEmail, role]);
+  }, [trackedEmail, role, statusData?.user.approval_status]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,6 +140,7 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
           localStorage.setItem('eduportal_pending_email', clean);
           setTrackedEmail(clean);
           checkVerificationStatus(clean);
+          requestBrowserNotif();
         }
         setPassword('');
         setConfirmPassword('');
@@ -205,6 +234,15 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
                   {statusData.notifications[0]?.message ||
                     `Status for ${statusData.user.email}: ${statusData.user.approval_status}`}
                 </p>
+                {statusData.user.approval_status === 'pending' && notifPerm === 'default' && (
+                  <button
+                    type="button"
+                    onClick={requestBrowserNotif}
+                    className="btn-secondary mt-1.5 py-1 text-[11px]"
+                  >
+                    Enable Browser / Phone Alert 🔔
+                  </button>
+                )}
                 {statusData.user.approval_status === 'approved' && (
                   <button
                     type="button"
