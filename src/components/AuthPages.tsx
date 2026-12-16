@@ -1,18 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Bell, CheckCircle2, Clock, Eye, EyeOff, GraduationCap, Shield, XCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, Eye, EyeOff, GraduationCap, Shield } from 'lucide-react';
 import { api, BRANCHES, SEMESTERS, setToken } from '../lib/api';
 import { User } from '../types';
 import { AuthView } from './LandingPage';
-
-interface StatusResult {
-  user: {
-    email: string;
-    full_name: string;
-    role: string;
-    approval_status: 'pending' | 'approved' | 'rejected';
-  };
-  notifications: Array<{ id: string; title: string; message: string; type: string; created_at: string }>;
-}
 
 interface AuthPagesProps {
   view: Exclude<AuthView, 'landing'>;
@@ -41,65 +31,6 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-  const [trackedEmail, setTrackedEmail] = useState<string>(() => {
-    if (typeof window === 'undefined') return '';
-    return localStorage.getItem('eduportal_pending_email') || '';
-  });
-  const [statusData, setStatusData] = useState<StatusResult | null>(null);
-  const [statusCheckInput, setStatusCheckInput] = useState('');
-  const [showStatusChecker, setShowStatusChecker] = useState(false);
-  const [notifPerm, setNotifPerm] = useState<string>(() =>
-    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'denied'
-  );
-
-  const requestBrowserNotif = async () => {
-    if (typeof window === 'undefined' || !('Notification' in window)) return;
-    const perm = await Notification.requestPermission();
-    setNotifPerm(perm);
-  };
-
-  const checkVerificationStatus = async (targetEmail: string, prevStatus?: string) => {
-    if (!targetEmail.trim()) return;
-    try {
-      const res = await api<StatusResult>(
-        `/api/auth/status?email=${encodeURIComponent(targetEmail.trim().toLowerCase())}`
-      );
-      setStatusData(res);
-      if (
-        prevStatus === 'pending' &&
-        (res.user.approval_status === 'approved' || res.user.approval_status === 'rejected') &&
-        typeof window !== 'undefined' &&
-        'Notification' in window &&
-        Notification.permission === 'granted'
-      ) {
-        new Notification(
-          res.user.approval_status === 'approved'
-            ? 'EduPortal: Account Approved!'
-            : 'EduPortal: Registration Update',
-          {
-            body:
-              res.user.approval_status === 'approved'
-                ? `Welcome ${res.user.full_name}! Admin approved your ${res.user.role} account. You can sign in now.`
-                : `Your ${res.user.role} registration was declined by the Admin.`,
-          }
-        );
-      }
-      if (res.user.approval_status === 'approved') {
-        localStorage.removeItem('eduportal_pending_email');
-      }
-    } catch {
-      // Ignore silent poll errors
-    }
-  };
-
-  useEffect(() => {
-    if (role === 'admin' || !trackedEmail) return;
-    checkVerificationStatus(trackedEmail);
-    const id = setInterval(() => {
-      checkVerificationStatus(trackedEmail, statusData?.user.approval_status);
-    }, 5000);
-    return () => clearInterval(id);
-  }, [trackedEmail, role, statusData?.user.approval_status]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,13 +66,6 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
           }),
         });
         setSuccessMsg(res.message);
-        const clean = email.trim().toLowerCase();
-        if (!res.approved) {
-          localStorage.setItem('eduportal_pending_email', clean);
-          setTrackedEmail(clean);
-          checkVerificationStatus(clean);
-          requestBrowserNotif();
-        }
         setPassword('');
         setConfirmPassword('');
       } else {
@@ -196,69 +120,6 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
         {successMsg && (
           <div className="mb-4 rounded-xl border border-emerald-300 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
             {successMsg}
-          </div>
-        )}
-
-        {/* Live Admin Approval Notification Banner for Student/Teacher */}
-        {role !== 'admin' && statusData && (
-          <div
-            className={`mb-4 rounded-xl border p-3.5 text-xs ${
-              statusData.user.approval_status === 'approved'
-                ? 'border-emerald-400 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200'
-                : statusData.user.approval_status === 'rejected'
-                  ? 'border-red-400 bg-red-500/15 text-red-700 dark:text-red-300'
-                  : 'border-amber-400 bg-amber-500/15 text-amber-800 dark:text-amber-200'
-            }`}
-          >
-            <div className="flex items-start gap-2.5">
-              {statusData.user.approval_status === 'approved' ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-              ) : statusData.user.approval_status === 'rejected' ? (
-                <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-              ) : (
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 animate-pulse text-amber-600" />
-              )}
-              <div className="flex-1 space-y-1">
-                <div className="flex items-center justify-between gap-2 font-bold">
-                  <span>
-                    <Bell className="mr-1 inline h-3.5 w-3.5" />
-                    {statusData.notifications[0]?.title ||
-                      (statusData.user.approval_status === 'approved'
-                        ? 'Account Approved by Admin!'
-                        : statusData.user.approval_status === 'rejected'
-                          ? 'Registration Declined'
-                          : 'Verification Pending')}
-                  </span>
-                </div>
-                <p>
-                  {statusData.notifications[0]?.message ||
-                    `Status for ${statusData.user.email}: ${statusData.user.approval_status}`}
-                </p>
-                {statusData.user.approval_status === 'pending' && notifPerm === 'default' && (
-                  <button
-                    type="button"
-                    onClick={requestBrowserNotif}
-                    className="btn-secondary mt-1.5 py-1 text-[11px]"
-                  >
-                    Enable Browser / Phone Alert 🔔
-                  </button>
-                )}
-                {statusData.user.approval_status === 'approved' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEmail(statusData.user.email);
-                      if (isRegister) {
-                        onNavigate(`${statusData.user.role}-login` as AuthView);
-                      }
-                    }}
-                    className="btn-primary mt-1.5 py-1.5 text-xs"
-                  >
-                    Sign In as {statusData.user.role} →
-                  </button>
-                )}
-              </div>
-            </div>
           </div>
         )}
 
@@ -337,7 +198,7 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold">Phone Number</label>
+                <label className="mb-1 block text-xs font-semibold">Phone / WhatsApp Number</label>
                 <input
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -428,42 +289,6 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
               </button>
             </p>
           )}
-          {role !== 'admin' && (
-            <div>
-              <button
-                type="button"
-                onClick={() => setShowStatusChecker((v) => !v)}
-                className="font-semibold text-[var(--brand)] hover:underline"
-              >
-                {showStatusChecker ? 'Hide verification status checker' : 'Check Admin approval notification'}
-              </button>
-              {showStatusChecker && (
-                <div className="mt-2 flex gap-2">
-                  <input
-                    type="email"
-                    value={statusCheckInput}
-                    onChange={(e) => setStatusCheckInput(e.target.value)}
-                    placeholder="Enter registered email..."
-                    className="input-field py-1.5 text-xs"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const clean = statusCheckInput.trim().toLowerCase();
-                      if (clean) {
-                        setTrackedEmail(clean);
-                        checkVerificationStatus(clean);
-                      }
-                    }}
-                    className="btn-secondary shrink-0 py-1.5 text-xs"
-                  >
-                    Check
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-
           <button
             type="button"
             onClick={() => onNavigate('landing')}

@@ -138,15 +138,34 @@ export function AdminPortal({ user, onUserUpdated, onLogout }: AdminPortalProps)
   ];
 
   const handleApproval = async (id: string, approval_status: 'approved' | 'rejected' | 'pending') => {
-    const res = await api<{ email: string; emailSent?: boolean }>(`/api/admin/users/${id}/approval`, {
+    const res = await api<{
+      email: string;
+      full_name: string;
+      role: string;
+      phone?: string;
+      emailSent?: boolean;
+    }>(`/api/admin/users/${id}/approval`, {
       method: 'PATCH',
       body: JSON.stringify({ approval_status }),
     });
+
+    if ((approval_status === 'approved' || approval_status === 'rejected') && res.phone) {
+      const digits = res.phone.replace(/[^0-9]/g, '');
+      if (digits.length >= 10) {
+        const waPhone = digits.length === 10 ? `91${digits}` : digits;
+        const msg =
+          approval_status === 'approved'
+            ? `Hello ${res.full_name}, your EduPortal ${res.role} account (${res.email}) has been APPROVED by the Admin! You are now verified as part of the college and can sign in at https://eduportal-college-management.onrender.com`
+            : `Hello ${res.full_name}, your EduPortal ${res.role} registration (${res.email}) was REJECTED by the college Admin.`;
+        window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      }
+    }
+
     setAdminToast(
       `Updated ${res.email} -> ${approval_status}. ${
         res.emailSent
-          ? 'Email + In-App notification sent!'
-          : 'In-App notification sent! (Configure SMTP_USER/SMTP_PASS in .env for automatic emails)'
+          ? 'Private email sent!'
+          : 'Configure SMTP_USER/SMTP_PASS in Render for automatic email delivery.'
       }`
     );
     setTimeout(() => setAdminToast(''), 5000);
