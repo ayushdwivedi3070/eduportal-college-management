@@ -65,15 +65,15 @@ export async function runSeed() {
     role: 'admin',
   });
   const teacherAuthId = await ensureAuthUser('ramcharandwivedi4@gmail.com', '789456', {
-    full_name: 'arun shrivastva',
+    full_name: 'Dr. Arun Shrivastava',
     role: 'teacher',
   });
   const teacher2AuthId = await ensureAuthUser('vikas.sharma@eduportal.edu', '123456', {
-    full_name: 'vikas sharma',
+    full_name: 'Prof. Vikas Sharma',
     role: 'teacher',
   });
   const studentAuthId = await ensureAuthUser('ayushdwivedi2e@gmail.com', '452396', {
-    full_name: 'ayush dwivedi',
+    full_name: 'Ayush Dwivedi',
     role: 'student',
   });
 
@@ -93,19 +93,19 @@ export async function runSeed() {
     {
       auth_id: teacherAuthId,
       email: 'ramcharandwivedi4@gmail.com',
-      full_name: 'arun shrivastva',
+      full_name: 'Dr. Arun Shrivastava',
       role: 'teacher',
       approval_status: 'approved',
       branch: 'Computer Science',
       semester: 'Sem 7',
       roll_no: '',
-      subject: 'computer networks',
+      subject: 'Computer Networks',
       phone: '+91 9876543210',
     },
     {
       auth_id: teacher2AuthId,
       email: 'vikas.sharma@eduportal.edu',
-      full_name: 'vikas sharma',
+      full_name: 'Prof. Vikas Sharma',
       role: 'teacher',
       approval_status: 'approved',
       branch: 'Computer Science',
@@ -117,7 +117,7 @@ export async function runSeed() {
     {
       auth_id: studentAuthId,
       email: 'ayushdwivedi2e@gmail.com',
-      full_name: 'ayush dwivedi',
+      full_name: 'Ayush Dwivedi',
       role: 'student',
       approval_status: 'approved',
       branch: 'Computer Science',

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, KeyRound, Mail, Phone, Save, User as UserIcon } from 'lucide-react';
+import { CheckCircle2, KeyRound, Loader2, Mail, Phone, Save, User as UserIcon } from 'lucide-react';
 import { api, BRANCHES, SEMESTERS } from '../lib/api';
 import { ActivityLog, User } from '../types';
 
@@ -22,6 +22,7 @@ export function ProfileView({ user, activities, onUserUpdated }: ProfileViewProp
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [savingPw, setSavingPw] = useState(false);
   const [pwMsg, setPwMsg] = useState('');
   const [pwErr, setPwErr] = useState('');
 
@@ -55,32 +56,35 @@ export function ProfileView({ user, activities, onUserUpdated }: ProfileViewProp
     e.preventDefault();
     setPwMsg('');
     setPwErr('');
+    setSavingPw(true);
     try {
       await api('/api/auth/change-password', {
         method: 'POST',
         body: JSON.stringify({ currentPassword, newPassword }),
       });
-      setPwMsg('Password changed successfully.');
+      setPwMsg('Password updated.');
       setCurrentPassword('');
       setNewPassword('');
     } catch (err: any) {
       setPwErr(err.message);
+    } finally {
+      setSavingPw(false);
     }
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
         <div>
-          <h1 className="text-2xl font-bold">My Profile</h1>
-          <p className="text-sm text-[var(--text-secondary)]">Manage your personal details and account security</p>
+          <p className="eyebrow">ACCOUNT</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight">Profile</h1>
         </div>
         <button
           type="button"
           onClick={() => setEditing((v) => !v)}
           className="btn-secondary"
         >
-          {editing ? 'Cancel Editing' : 'Edit Profile'}
+          {editing ? 'Cancel' : 'Edit Profile'}
         </button>
       </div>
 
@@ -152,52 +156,52 @@ export function ProfileView({ user, activities, onUserUpdated }: ProfileViewProp
               )}
               <div className="sm:col-span-2">
                 <button type="submit" disabled={saving} className="btn-primary">
-                  <Save className="h-4 w-4" />
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   {saving ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
             </form>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div className="flex items-center gap-4">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--brand-soft)] text-xl font-bold text-[var(--brand)]">
-                  <UserIcon className="h-8 w-8" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-[var(--brand-soft)] text-xl font-bold text-[var(--brand)]">
+                  <UserIcon className="h-7 w-7" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold">{user.full_name}</h2>
+                  <h2 className="text-xl font-bold tracking-tight">{user.full_name}</h2>
                   <p className="text-sm capitalize text-[var(--text-secondary)]">
-                    {user.role} {user.branch ? `• ${user.branch}` : ''} {user.semester ? `• ${user.semester}` : ''}
+                    {user.role} {user.branch ? `· ${user.branch}` : ''} {user.semester ? `· ${user.semester}` : ''}
                   </p>
                 </div>
               </div>
-              <div className="grid gap-3 pt-2 sm:grid-cols-2">
-                <div className="rounded-xl bg-[var(--surface-bg)] p-3">
-                  <div className="text-xs text-[var(--text-secondary)]">Email</div>
-                  <div className="mt-0.5 flex items-center gap-1.5 text-sm font-medium">
+              <dl className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 py-3">
+                  <dt className="text-xs font-medium text-[var(--text-secondary)]">Email</dt>
+                  <dd className="flex items-center gap-1.5 text-sm font-medium">
                     <Mail className="h-3.5 w-3.5 text-[var(--brand)]" />
                     {user.email}
-                  </div>
+                  </dd>
                 </div>
-                <div className="rounded-xl bg-[var(--surface-bg)] p-3">
-                  <div className="text-xs text-[var(--text-secondary)]">Phone</div>
-                  <div className="mt-0.5 flex items-center gap-1.5 text-sm font-medium">
+                <div className="flex flex-wrap items-center justify-between gap-2 py-3">
+                  <dt className="text-xs font-medium text-[var(--text-secondary)]">Phone</dt>
+                  <dd className="flex items-center gap-1.5 text-sm font-medium">
                     <Phone className="h-3.5 w-3.5 text-[var(--brand)]" />
                     {user.phone || 'Not provided'}
-                  </div>
+                  </dd>
                 </div>
                 {user.role === 'student' && (
-                  <div className="rounded-xl bg-[var(--surface-bg)] p-3">
-                    <div className="text-xs text-[var(--text-secondary)]">Roll Number</div>
-                    <div className="mt-0.5 text-sm font-medium">{user.roll_no || '—'}</div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 py-3">
+                    <dt className="text-xs font-medium text-[var(--text-secondary)]">Roll Number</dt>
+                    <dd className="font-mono-meta text-sm font-medium">{user.roll_no || '—'}</dd>
                   </div>
                 )}
                 {user.role === 'teacher' && (
-                  <div className="rounded-xl bg-[var(--surface-bg)] p-3">
-                    <div className="text-xs text-[var(--text-secondary)]">Primary Subject</div>
-                    <div className="mt-0.5 text-sm font-medium">{user.subject || '—'}</div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 py-3">
+                    <dt className="text-xs font-medium text-[var(--text-secondary)]">Primary Subject</dt>
+                    <dd className="text-sm font-medium">{user.subject || '—'}</dd>
                   </div>
                 )}
-              </div>
+              </dl>
             </div>
           )}
         </div>
@@ -232,8 +236,9 @@ export function ProfileView({ user, activities, onUserUpdated }: ProfileViewProp
                 className="input-field"
               />
             </div>
-            <button type="submit" className="btn-primary w-full">
-              Update Password
+            <button type="submit" disabled={savingPw} className="btn-primary w-full">
+              {savingPw && <Loader2 className="h-4 w-4 animate-spin" />}
+              {savingPw ? 'Updating...' : 'Update Password'}
             </button>
           </form>
         </div>

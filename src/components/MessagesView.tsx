@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { MessageSquarePlus, Send } from 'lucide-react';
+import { Loader2, MessageSquarePlus, Send } from 'lucide-react';
 import { api } from '../lib/api';
 import { MessageRecord, User } from '../types';
 import { Modal } from './Modal';
@@ -15,6 +15,7 @@ export function MessagesView({ currentUser, contacts, messages, onRefresh }: Mes
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string>(() => contacts[0]?.id || '');
   const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
   const [newChatOpen, setNewChatOpen] = useState(false);
 
   const filteredContacts = useMemo(
@@ -42,13 +43,18 @@ export function MessagesView({ currentUser, contacts, messages, onRefresh }: Mes
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activePartner || !draft.trim()) return;
-    await api('/api/messages', {
-      method: 'POST',
-      body: JSON.stringify({ receiver_id: activePartner.id, content: draft.trim() }),
-    });
-    setDraft('');
-    onRefresh();
+    if (!activePartner || !draft.trim() || sending) return;
+    setSending(true);
+    try {
+      await api('/api/messages', {
+        method: 'POST',
+        body: JSON.stringify({ receiver_id: activePartner.id, content: draft.trim() }),
+      });
+      setDraft('');
+      onRefresh();
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -159,9 +165,9 @@ export function MessagesView({ currentUser, contacts, messages, onRefresh }: Mes
                   placeholder={`Message ${activePartner.full_name}...`}
                   className="input-field"
                 />
-                <button type="submit" className="btn-primary shrink-0">
-                  <Send className="h-4 w-4" />
-                  Send
+                <button type="submit" disabled={sending || !draft.trim()} className="btn-primary shrink-0">
+                  {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                  {sending ? 'Sending...' : 'Send'}
                 </button>
               </form>
             </>

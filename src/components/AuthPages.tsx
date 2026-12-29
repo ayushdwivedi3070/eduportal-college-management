@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Eye, EyeOff, GraduationCap, Shield } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, GraduationCap, Loader2, Shield } from 'lucide-react';
 import { api, BRANCHES, SEMESTERS, setToken } from '../lib/api';
 import { User } from '../types';
 import { AuthView } from './LandingPage';
@@ -87,38 +87,41 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
     view === 'student-login'
       ? 'Student Sign In'
       : view === 'student-register'
-        ? 'Student Registration'
+        ? 'Student Sign Up'
         : view === 'teacher-login'
-          ? 'Teacher Sign In'
+          ? 'Faculty Sign In'
           : view === 'teacher-register'
-            ? 'Teacher Registration'
+            ? 'Faculty Sign Up'
             : 'Admin Sign In';
 
   const subtitle = isRegister
-    ? `Create your ${role} account to get started`
+    ? `Register your verified ${role} account`
     : role === 'admin'
-      ? 'Sign in with your administrator credentials'
-      : `Sign in to your ${role} dashboard`;
+      ? 'Administrator credentials required'
+      : `Access your ${role} workspace`;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-emerald-500/10 via-[var(--surface-bg)] to-teal-500/10 px-4 py-10">
-      <div className="card w-full max-w-md p-7 shadow-lg">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand)] text-white shadow-sm">
-            {role === 'admin' ? <Shield className="h-6 w-6" /> : <GraduationCap className="h-6 w-6" />}
+    <div className="flex min-h-screen items-center justify-center bg-[var(--surface-bg)] px-5 py-10">
+      <div className="card animate-fade-up w-full max-w-md p-6 sm:p-8">
+        <div className="mb-6">
+          <div className="mb-4 flex items-center justify-between">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
+              {role === 'admin' ? <Shield className="h-5 w-5" /> : <GraduationCap className="h-5 w-5" />}
+            </div>
+            <span className="eyebrow">{role} portal</span>
           </div>
-          <h1 className="text-2xl font-bold">{title}</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">{subtitle}</p>
         </div>
 
         {error && (
-          <div className="mb-4 rounded-xl border border-red-300 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-600 dark:text-red-400">
+          <div className="mb-4 rounded-lg border border-red-300 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-600 dark:text-red-400">
             {error}
           </div>
         )}
 
         {successMsg && (
-          <div className="mb-4 rounded-xl border border-emerald-300 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+          <div className="mb-4 rounded-lg border border-emerald-300 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
             {successMsg}
           </div>
         )}
@@ -133,7 +136,7 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder={role === 'teacher' ? 'Dr. John Smith' : 'Ayush Dwivedi'}
+                    placeholder={role === 'teacher' ? 'Dr. Arun Shrivastava' : 'Ayush Dwivedi'}
                     className="input-field"
                   />
                 </div>
@@ -218,10 +221,10 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
               onChange={(e) => setEmail(e.target.value)}
               placeholder={
                 role === 'admin'
-                  ? 'admin@college.edu'
+                  ? 'admin@eduportal.edu'
                   : role === 'teacher'
-                    ? 'teacher@college.edu'
-                    : 'student@college.edu'
+                    ? 'arun.shrivastava@eduportal.edu'
+                    : 'ayush.dwivedi@eduportal.edu'
               }
               className="input-field"
             />
@@ -266,7 +269,8 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
           </div>
 
           <button type="submit" disabled={loading} className="btn-primary mt-2 w-full">
-            {loading ? 'Please wait...' : isRegister ? 'Create Account' : 'Sign In'}
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+            {loading ? 'Authenticating...' : isRegister ? 'Create Account' : 'Sign In'}
           </button>
         </form>
 

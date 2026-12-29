@@ -157,14 +157,14 @@ export function AppShell({
     return (
       <div className="flex h-full flex-col justify-between py-3">
         <div>
-          <div className="flex items-center justify-between px-4 pb-3">
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 pb-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand)] text-white">
-                <GraduationCap className="h-5 w-5" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
+                <GraduationCap className="h-4 w-4" />
               </div>
               <div>
-                <div className="text-sm font-bold leading-tight">College Portal</div>
-                <div className="text-xs capitalize text-[var(--text-secondary)]">{user.role}</div>
+                <div className="text-sm font-bold leading-tight">EduPortal</div>
+                <div className="eyebrow text-[10px]">{user.role}</div>
               </div>
             </div>
             {isMobile && (
@@ -179,8 +179,8 @@ export function AppShell({
             )}
           </div>
 
-          <div className="mx-3 mb-3 flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand-soft)] text-xs font-bold text-[var(--brand)]">
+          <div className="mx-3 my-3 flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-soft)] text-xs font-bold text-[var(--brand)]">
               {initials}
             </div>
             <div className="min-w-0">
@@ -211,9 +211,9 @@ export function AppShell({
                               onSelectTab(item.id);
                               if (isMobile) closeMobileDrawer();
                             }}
-                            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition ${
+                            className={`interactive-press flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition ${
                               active
-                                ? 'bg-[var(--brand)] text-white shadow-sm'
+                                ? 'bg-[var(--brand)] text-white'
                                 : 'text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]'
                             }`}
                           >
@@ -415,7 +415,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-6">{children}</main>
+        <main className="animate-fade-up flex-1 p-5 lg:p-8">{children}</main>
       </div>
 
       {/* Command Search Modal */}

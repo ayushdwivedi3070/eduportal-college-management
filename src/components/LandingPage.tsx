@@ -1,14 +1,20 @@
+import { useState } from 'react';
 import {
-  BarChart3,
+  ArrowUpRight,
+  Award,
   Bell,
   BookOpen,
+  Calendar,
   CalendarCheck,
+  CheckCircle2,
+  CreditCard,
   FileText,
   GraduationCap,
+  Megaphone,
+  Plus,
   Shield,
-  ShieldCheck,
   UserCheck,
-  Users,
+  X,
 } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -25,25 +31,150 @@ interface LandingPageProps {
   schemaReady: boolean | null;
 }
 
+interface ModuleSpec {
+  id: string;
+  code: string;
+  title: string;
+  summary: string;
+  image: string;
+  imageAlt: string;
+  points: string[];
+  ctaLabel: string;
+  ctaView: AuthView;
+}
+
+const MODULES: ModuleSpec[] = [
+  {
+    id: 'attendance',
+    code: 'MOD 01',
+    title: 'Attendance & Rosters',
+    summary: 'Subject-wise attendance logs with instant percentage thresholds and CSV exports.',
+    image:
+      'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'University lecture hall during an engineering session',
+    points: [
+      'Monthly & semester-wise attendance tracking',
+      'Automated shortage alerts below 75%',
+      'One-click CSV export for faculty',
+    ],
+    ctaLabel: 'Open Faculty Portal',
+    ctaView: 'teacher-login',
+  },
+  {
+    id: 'results',
+    code: 'MOD 02',
+    title: 'Results & Transcripts',
+    summary: 'Publish mid-term and end-semester marks with automatic grade and GPA calculation.',
+    image:
+      'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'Student reviewing academic exam transcripts and notes',
+    points: [
+      'Mid-term, practical, and final exam breakdowns',
+      'Printable mark sheets for students',
+      'Real-time GPA trend visualization',
+    ],
+    ctaLabel: 'Open Student Portal',
+    ctaView: 'student-login',
+  },
+  {
+    id: 'notes',
+    code: 'MOD 03',
+    title: 'Notes & Assignments',
+    summary: 'Distribute lecture PDFs, collect student submissions, and grade with feedback.',
+    image:
+      'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'Central college library reference collection',
+    points: [
+      'Direct PDF uploads & external resource links',
+      'Deadline tracking and submission status',
+      'Inline faculty grading & remarks',
+    ],
+    ctaLabel: 'Explore Student Portal',
+    ctaView: 'student-login',
+  },
+  {
+    id: 'schedule',
+    code: 'MOD 04',
+    title: 'Timetable & Calendar',
+    summary: 'Weekly class schedules, room allocations, exam dates, and campus holidays in one place.',
+    image:
+      'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'Modern engineering campus building exterior',
+    points: [
+      'Department and semester-filtered timetables',
+      'Color-coded exam, holiday & event calendar',
+      'Direct leave request & approval workflow',
+    ],
+    ctaLabel: 'View Schedule',
+    ctaView: 'student-login',
+  },
+  {
+    id: 'governance',
+    code: 'MOD 05',
+    title: 'Fees & Approvals',
+    summary: 'Admin-verified onboarding, department directories, fee structures, and payment ledgers.',
+    image:
+      'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'University campus courtyard and academic block',
+    points: [
+      'Pre-approved allowlist & manual admin verification',
+      'Automated email & WhatsApp status notifications',
+      'Semester fee structure & receipt tracking',
+    ],
+    ctaLabel: 'Admin Sign In',
+    ctaView: 'admin-login',
+  },
+];
+
+const CAMPUS_GALLERY = [
+  {
+    code: 'BLOCK A · CSE',
+    caption: 'Main Lecture Complex',
+    image:
+      'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=900&q=80',
+    alt: 'Main academic block and lecture complex',
+  },
+  {
+    code: 'LAB 04 · SYSTEMS',
+    caption: 'Computing & AI Lab',
+    image:
+      'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=900&q=80',
+    alt: 'Students collaborating in computer systems laboratory',
+  },
+  {
+    code: 'LIBRARY · 24/7',
+    caption: 'Central Knowledge Center',
+    image:
+      'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=900&q=80',
+    alt: 'Central university library reading hall',
+  },
+];
+
 export function LandingPage({ onNavigate, schemaReady }: LandingPageProps) {
+  const [activeModId, setActiveModId] = useState<string>(MODULES[0].id);
+  const activeMod = MODULES.find((m) => m.id === activeModId) || MODULES[0];
+
   const tickerItems = [
-    '📢 Odd Semester classes & attendance tracking now live on EduPortal',
-    '📝 Mid-Semester Exam schedules updated in Academic Calendar',
-    '📚 Computer Networks & Data Structures study notes uploaded',
-    '✅ Students can submit assignments & leave requests directly from their portal',
-    '🎓 Hackathon 2026 registrations open at Main Auditorium',
+    { icon: Megaphone, text: 'Odd Semester classes & attendance tracking live on EduPortal' },
+    { icon: Calendar, text: 'Mid-Semester exam schedules updated in Academic Calendar' },
+    { icon: BookOpen, text: 'Computer Networks & Data Structures study notes uploaded' },
+    { icon: CheckCircle2, text: 'Assignments & leave requests active in Student Portal' },
+    { icon: Award, text: 'Annual Technical Symposium 2026 registrations open' },
   ];
 
   return (
     <div className="min-h-screen bg-[var(--surface-bg)] text-[var(--text-primary)]">
-      {/* Top Navbar */}
+      {/* Sticky Minimal Navbar */}
       <header className="sticky top-0 z-20 border-b border-[var(--border-subtle)] bg-[var(--surface-card)]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 sm:px-8">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand)] text-white">
-              <GraduationCap className="h-5 w-5" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
+              <GraduationCap className="h-4 w-4" />
             </div>
-            <span className="text-lg font-bold tracking-tight">EduPortal</span>
+            <span className="text-base font-bold tracking-tight">EduPortal</span>
+            <span className="font-mono-meta hidden border-l border-[var(--border-subtle)] pl-2.5 text-[11px] text-[var(--text-secondary)] sm:inline">
+              CAMPUS OS
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -52,113 +183,192 @@ export function LandingPage({ onNavigate, schemaReady }: LandingPageProps) {
               onClick={() => onNavigate('student-login')}
               className="btn-secondary text-xs sm:text-sm"
             >
-              Student Login
+              Student
             </button>
             <button
               type="button"
               onClick={() => onNavigate('teacher-login')}
               className="btn-primary text-xs sm:text-sm"
             >
-              Teacher Login
+              Faculty
             </button>
           </div>
         </div>
       </header>
 
-      {/* Schema Warning Banner (only if Supabase tables not created yet) */}
       {schemaReady === false && (
-        <div className="bg-amber-500/15 px-4 py-2.5 text-center text-xs font-medium text-amber-700 dark:text-amber-300">
-          Supabase tables not detected yet. Run <code>supabase/schema.sql</code> in your Supabase SQL Editor, then run <code>npm run seed</code>.
+        <div className="border-b border-amber-500/30 bg-amber-500/10 px-5 py-2 text-center text-xs font-medium text-amber-700 dark:text-amber-300">
+          Supabase tables not detected. Run <code>supabase/schema.sql</code> in SQL Editor, then run <code>npm run seed</code>.
         </div>
       )}
 
-      {/* Hero Section */}
-      <section className="bg-gradient-to-br from-[#046849] via-[#05825b] to-[#089e70] px-4 py-16 text-white sm:py-20">
-        <div className="mx-auto max-w-5xl text-center">
-          <div className="mx-auto mb-5 inline-flex items-center gap-2.5 rounded-2xl bg-white/15 px-4 py-2 backdrop-blur-sm">
-            <GraduationCap className="h-6 w-6" />
-            <span className="text-lg font-bold">EduPortal</span>
-          </div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
-            Your Complete{' '}
-            <span className="text-emerald-200">College Management Portal</span>
+      {/* Editorial Hero */}
+      <section className="mx-auto max-w-6xl px-5 pt-14 pb-12 sm:px-8 sm:pt-20 sm:pb-16">
+        <div className="max-w-3xl">
+          <p className="eyebrow mb-3">ACADEMIC MANAGEMENT SYSTEM</p>
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">
+            Campus Operations,{' '}
+            <span className="text-[var(--brand)]">Unified.</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm text-emerald-50/90 sm:text-base">
-            Streamline academic operations with attendance tracking, result management,
-            note sharing, assignments, timetable, fee tracking, and centralized announcements.
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--text-secondary)]">
+            Attendance, exam results, study notes, timetables, and fee ledgers — organized in one verified workspace for students, faculty, and administrators.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            {[
-              { icon: <CalendarCheck className="h-4 w-4" />, label: 'Attendance Tracking' },
-              { icon: <BarChart3 className="h-4 w-4" />, label: 'Result Management' },
-              { icon: <FileText className="h-4 w-4" />, label: 'Note Sharing' },
-              { icon: <Bell className="h-4 w-4" />, label: 'Announcements' },
-            ].map((pill) => (
-              <span
-                key={pill.label}
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-medium backdrop-blur-sm sm:text-sm"
-              >
-                {pill.icon}
-                {pill.label}
-              </span>
-            ))}
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('student-login')}
+              className="btn-primary"
+            >
+              Student Sign In
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('teacher-login')}
+              className="btn-secondary"
+            >
+              Faculty Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('admin-login')}
+              className="interactive-press px-3 py-2 text-sm font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
+            >
+              Admin Access
+            </button>
           </div>
+        </div>
+
+        {/* Hairline Metric Strip (No Card Soup) */}
+        <div className="mt-14 grid grid-cols-2 divide-y border-y border-[var(--border-subtle)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          {[
+            { label: 'DEPARTMENTS', value: '05', sub: 'CSE · IT · ECE · ME · CE' },
+            { label: 'ROLE PORTALS', value: '03', sub: 'Student · Faculty · Admin' },
+            { label: 'VERIFICATION', value: '100%', sub: 'Allowlist & Admin gated' },
+            { label: 'MODULES', value: '12+', sub: 'Attendance to Fee Ledger' },
+          ].map((stat) => (
+            <div key={stat.label} className="px-4 py-5 first:pl-0 last:pr-0 sm:px-6">
+              <div className="eyebrow">{stat.label}</div>
+              <div className="font-mono-meta mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
+                {stat.value}
+              </div>
+              <div className="mt-1 text-xs text-[var(--text-secondary)]">{stat.sub}</div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Feature Highlights */}
-      <section className="mx-auto -mt-8 max-w-6xl px-4 sm:px-6">
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="card p-6 shadow-sm">
-            <div className="mb-3 inline-flex rounded-xl bg-[var(--brand-soft)] p-2.5 text-[var(--brand)]">
-              <Users className="h-5 w-5" />
-            </div>
-            <h2 className="text-base font-bold">Multi-Role Access</h2>
-            <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-              Dedicated portals for Teachers, Students, and Administrators with role-specific dashboards and strict permissions.
-            </p>
-          </div>
-          <div className="card p-6 shadow-sm">
-            <div className="mb-3 inline-flex rounded-xl bg-[var(--brand-soft)] p-2.5 text-[var(--brand)]">
-              <BarChart3 className="h-5 w-5" />
-            </div>
-            <h2 className="text-base font-bold">Real-Time Analytics</h2>
-            <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-              Track attendance, exam results, GPA trends, assignments, and fee balances with live Supabase-backed data.
-            </p>
-          </div>
-          <div className="card p-6 shadow-sm">
-            <div className="mb-3 inline-flex rounded-xl bg-[var(--brand-soft)] p-2.5 text-[var(--brand)]">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-            <h2 className="text-base font-bold">Secure & Admin-Verified</h2>
-            <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-              Protected with Supabase Auth and Admin approval controls so only verified college members can access the system.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Role Portals */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <div className="mb-8 text-center">
-          <h2 className="text-2xl font-bold sm:text-3xl">Choose Your Portal</h2>
-          <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            Sign in to your role-specific dashboard or create a new verified college account.
-          </p>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-3">
-          {/* Teacher Portal */}
-          <div className="card flex flex-col justify-between p-6 transition hover:border-[var(--brand)]">
+      {/* Interactive Split-Pane Modules (FMI Industries inspired) */}
+      <section className="surface-band py-14 sm:py-16">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="mb-4 inline-flex rounded-xl bg-emerald-500/10 p-3 text-[var(--brand)]">
-                <UserCheck className="h-6 w-6" />
+              <p className="eyebrow">SYSTEM ARCHITECTURE</p>
+              <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
+                Core Modules
+              </h2>
+            </div>
+            <p className="max-w-sm text-sm text-[var(--text-secondary)]">
+              Select a module to inspect its workflow and capabilities.
+            </p>
+          </div>
+
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+            {/* Left Hairline List */}
+            <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] lg:col-span-5">
+              {MODULES.map((mod) => {
+                const isActive = mod.id === activeMod.id;
+                return (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    onClick={() => setActiveModId(mod.id)}
+                    className={`interactive-press flex w-full items-center justify-between gap-4 py-4 text-left transition-colors ${
+                      isActive
+                        ? 'text-[var(--text-primary)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <div className="flex items-baseline gap-3">
+                      <span
+                        className={`font-mono-meta text-xs ${
+                          isActive ? 'font-semibold text-[var(--brand)]' : 'text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {mod.code}
+                      </span>
+                      <span className={`text-base ${isActive ? 'font-bold' : 'font-medium'}`}>
+                        {mod.title}
+                      </span>
+                    </div>
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                        isActive
+                          ? 'border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]'
+                          : 'border-[var(--border-subtle)]'
+                      }`}
+                    >
+                      {isActive ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right Detail Pane */}
+            <div key={activeMod.id} className="animate-fade-up lg:col-span-7 lg:pl-4">
+              <div className="media-frame">
+                <img src={activeMod.image} alt={activeMod.imageAlt} loading="lazy" />
+              </div>
+              <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
+                <div className="max-w-lg">
+                  <div className="eyebrow text-[var(--brand)]">{activeMod.code}</div>
+                  <h3 className="mt-1 text-xl font-bold">{activeMod.title}</h3>
+                  <p className="mt-1.5 text-sm text-[var(--text-secondary)]">{activeMod.summary}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(activeMod.ctaView)}
+                  className="btn-primary shrink-0"
+                >
+                  {activeMod.ctaLabel}
+                  <ArrowUpRight className="h-4 w-4" />
+                </button>
+              </div>
+              <ul className="mt-4 grid gap-2 border-t border-[var(--border-subtle)] pt-4 sm:grid-cols-3">
+                {activeMod.points.map((pt) => (
+                  <li key={pt} className="flex items-start gap-2 text-xs text-[var(--text-secondary)]">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand)]" />
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Role Portals — Clean 3-Column Hairline Grid */}
+      <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+        <div className="mb-8">
+          <p className="eyebrow">ROLE-BASED WORKSPACES</p>
+          <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
+            Access Portals
+          </h2>
+        </div>
+
+        <div className="grid divide-y border-y border-[var(--border-subtle)] md:grid-cols-3 md:divide-x md:divide-y-0">
+          {/* Teacher */}
+          <div className="flex flex-col justify-between py-6 md:pr-6">
+            <div>
+              <div className="mb-4 flex items-center justify-between">
+                <span className="eyebrow">FACULTY</span>
+                <UserCheck className="h-5 w-5 text-[var(--brand)]" />
               </div>
               <h3 className="text-lg font-bold">Teacher Portal</h3>
-              <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                Manage attendance, publish results, upload study notes, post announcements, grade assignments, and review leave requests.
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                Mark attendance, publish exam scores, share lecture notes, and review student leave requests.
               </p>
             </div>
             <div className="mt-6 flex gap-2.5">
@@ -174,20 +384,21 @@ export function LandingPage({ onNavigate, schemaReady }: LandingPageProps) {
                 onClick={() => onNavigate('teacher-register')}
                 className="btn-secondary flex-1"
               >
-                Create Account
+                Register
               </button>
             </div>
           </div>
 
-          {/* Student Portal */}
-          <div className="card flex flex-col justify-between p-6 transition hover:border-[var(--brand)]">
+          {/* Student */}
+          <div className="flex flex-col justify-between py-6 md:px-6">
             <div>
-              <div className="mb-4 inline-flex rounded-xl bg-sky-500/10 p-3 text-sky-600 dark:text-sky-400">
-                <BookOpen className="h-6 w-6" />
+              <div className="mb-4 flex items-center justify-between">
+                <span className="eyebrow">UNDERGRADUATE</span>
+                <BookOpen className="h-5 w-5 text-[var(--brand)]" />
               </div>
               <h3 className="text-lg font-bold">Student Portal</h3>
-              <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                View attendance, exam results, download study notes, submit assignments, check timetable & fees, and message teachers.
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                Track attendance, view grades, download notes, submit assignments, and check fee status.
               </p>
             </div>
             <div className="mt-6 flex gap-2.5">
@@ -203,20 +414,21 @@ export function LandingPage({ onNavigate, schemaReady }: LandingPageProps) {
                 onClick={() => onNavigate('student-register')}
                 className="btn-secondary flex-1"
               >
-                Create Account
+                Register
               </button>
             </div>
           </div>
 
-          {/* Admin Panel */}
-          <div className="card flex flex-col justify-between p-6 transition hover:border-[var(--brand)]">
+          {/* Admin */}
+          <div className="flex flex-col justify-between py-6 md:pl-6">
             <div>
-              <div className="mb-4 inline-flex rounded-xl bg-amber-500/10 p-3 text-amber-600 dark:text-amber-400">
-                <Shield className="h-6 w-6" />
+              <div className="mb-4 flex items-center justify-between">
+                <span className="eyebrow">GOVERNANCE</span>
+                <Shield className="h-5 w-5 text-[var(--brand)]" />
               </div>
               <h3 className="text-lg font-bold">Admin Panel</h3>
-              <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                Approve or restrict students & teachers, oversee departments, manage fee structures, and monitor all college data.
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                Verify registrations, manage departments and allowlists, configure fees, and audit activity.
               </p>
             </div>
             <div className="mt-6">
@@ -232,57 +444,100 @@ export function LandingPage({ onNavigate, schemaReady }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Latest Updates Ticker */}
-      <div className="overflow-hidden border-y border-[var(--border-subtle)] bg-[var(--surface-card)] py-3">
-        <div className="animate-marquee gap-12 px-4 text-sm text-[var(--text-secondary)]">
-          {[...tickerItems, ...tickerItems].map((item, i) => (
-            <span key={i} className="whitespace-nowrap font-medium">
-              {item}
-            </span>
+      {/* Consistent Aspect-Ratio Campus Snapshot */}
+      <section className="mx-auto max-w-6xl px-5 pb-14 sm:px-8 sm:pb-16">
+        <div className="mb-6 flex items-end justify-between">
+          <div>
+            <p className="eyebrow">ENVIRONMENT</p>
+            <h2 className="mt-1.5 text-xl font-bold tracking-tight sm:text-2xl">
+              Campus Snapshot
+            </h2>
+          </div>
+          <span className="font-mono-meta hidden text-xs text-[var(--text-secondary)] sm:inline">
+            SESSION 2026–27
+          </span>
+        </div>
+
+        <div className="grid gap-6 sm:grid-cols-3">
+          {CAMPUS_GALLERY.map((item) => (
+            <figure key={item.code} className="group">
+              <div className="media-frame">
+                <img src={item.image} alt={item.alt} loading="lazy" />
+              </div>
+              <figcaption className="mt-2.5 flex items-center justify-between">
+                <span className="text-sm font-semibold">{item.caption}</span>
+                <span className="font-mono-meta text-[11px] text-[var(--text-secondary)]">
+                  {item.code}
+                </span>
+              </figcaption>
+            </figure>
           ))}
+        </div>
+      </section>
+
+      {/* Academic Updates Ticker (Pure Lucide Icons) */}
+      <div className="overflow-hidden border-y border-[var(--border-subtle)] bg-[var(--surface-card)] py-3">
+        <div className="animate-marquee items-center gap-12 px-4 text-xs font-medium text-[var(--text-secondary)]">
+          {[...tickerItems, ...tickerItems].map((item, i) => {
+            const Icon = item.icon;
+            return (
+              <span key={i} className="inline-flex items-center gap-2 whitespace-nowrap">
+                <Icon className="h-3.5 w-3.5 text-[var(--brand)]" />
+                {item.text}
+              </span>
+            );
+          })}
         </div>
       </div>
 
       {/* Footer */}
-      <footer className="border-t border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-10 sm:px-6">
+      <footer className="bg-[var(--surface-card)] px-5 py-10 sm:px-8">
         <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-3">
           <div>
             <div className="flex items-center gap-2 font-bold">
-              <GraduationCap className="h-5 w-5 text-[var(--brand)]" />
+              <GraduationCap className="h-4 w-4 text-[var(--brand)]" />
               <span>EduPortal</span>
             </div>
-            <p className="mt-2 text-xs text-[var(--text-secondary)]">
-              Complete College Management System powered by Supabase & React.
+            <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+              College Management System for verified academic workflows, attendance, grading, and campus communication.
             </p>
           </div>
           <div>
-            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              Portals
-            </h4>
-            <ul className="space-y-1.5 text-sm">
+            <h4 className="eyebrow mb-3">Portals</h4>
+            <ul className="space-y-2 text-sm">
               <li>
-                <button type="button" onClick={() => onNavigate('student-login')} className="hover:text-[var(--brand)]">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('student-login')}
+                  className="interactive-press hover:text-[var(--brand)]"
+                >
                   Student Login
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => onNavigate('teacher-login')} className="hover:text-[var(--brand)]">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('teacher-login')}
+                  className="interactive-press hover:text-[var(--brand)]"
+                >
                   Teacher Login
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => onNavigate('admin-login')} className="hover:text-[var(--brand)]">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('admin-login')}
+                  className="interactive-press hover:text-[var(--brand)]"
+                >
                   Admin Login
                 </button>
               </li>
             </ul>
           </div>
           <div>
-            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              Quick Info
-            </h4>
-            <p className="text-xs text-[var(--text-secondary)]">
-              New Student & Teacher registrations require Admin verification unless pre-approved in the college allowlist.
+            <h4 className="eyebrow mb-3">Verification Policy</h4>
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              New Student and Faculty registrations require Admin approval unless pre-verified in the institutional allowlist.
             </p>
           </div>
         </div>

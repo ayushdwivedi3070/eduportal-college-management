@@ -250,11 +250,14 @@ export function AdminPortal({ user, onUserUpdated, onLogout }: AdminPortalProps)
     >
       {tab === 'dashboard' && (
         <div className="space-y-6">
-          <div className="rounded-2xl bg-gradient-to-r from-[#046849] to-[#089e70] p-6 text-white shadow-sm">
-            <h1 className="text-2xl font-bold">Admin Control Center</h1>
-            <p className="mt-1 text-sm text-emerald-100">
-              Complete overview of college departments, faculty, students, approvals, and fee structures.
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
+            <div>
+              <p className="eyebrow">ADMINISTRATION</p>
+              <h1 className="mt-1 text-2xl font-bold tracking-tight">Control Center</h1>
+            </div>
+            <span className="font-mono-meta text-xs text-[var(--text-secondary)]">
+              {departments.length} DEPTS · {students.length + teachers.length} USERS
+            </span>
           </div>
 
           {adminToast && (

@@ -199,32 +199,36 @@ export function StudentPortal({ user, onUserUpdated, onLogout }: StudentPortalPr
     >
       {tab === 'dashboard' && (
         <div className="space-y-6">
-          <div className="rounded-2xl bg-gradient-to-r from-[#046849] to-[#089e70] p-6 text-white shadow-sm">
-            <h1 className="text-2xl font-bold">Welcome, {user.full_name}</h1>
-            <p className="mt-1 text-sm text-emerald-100">
-              {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-            </p>
-            <p className="mt-2 text-xs text-emerald-50/90">Here&apos;s your academic overview at a glance.</p>
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
+            <div>
+              <p className="eyebrow">STUDENT OVERVIEW</p>
+              <h1 className="mt-1 text-2xl font-bold tracking-tight">
+                {user.full_name}
+              </h1>
+            </div>
+            <span className="font-mono-meta text-xs text-[var(--text-secondary)]">
+              {new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+            </span>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 divide-y border-y border-[var(--border-subtle)] bg-[var(--surface-card)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
             {[
-              { label: 'Attendance Records', val: attendance.length, icon: <CalendarCheck className="h-5 w-5 text-emerald-600" />, go: 'attendance' },
-              { label: 'Exam Results', val: results.length, icon: <Award className="h-5 w-5 text-sky-600" />, go: 'results' },
-              { label: 'Study Notes', val: notes.length, icon: <FileText className="h-5 w-5 text-amber-600" />, go: 'notes' },
-              { label: 'Announcements', val: announcements.length, icon: <Bell className="h-5 w-5 text-purple-600" />, go: 'announcements' },
+              { label: 'ATTENDANCE', val: attendance.length, icon: <CalendarCheck className="h-4 w-4 text-[var(--brand)]" />, go: 'attendance' },
+              { label: 'RESULTS', val: results.length, icon: <Award className="h-4 w-4 text-[var(--brand)]" />, go: 'results' },
+              { label: 'NOTES', val: notes.length, icon: <FileText className="h-4 w-4 text-[var(--brand)]" />, go: 'notes' },
+              { label: 'UPDATES', val: announcements.length, icon: <Bell className="h-4 w-4 text-[var(--brand)]" />, go: 'announcements' },
             ].map((stat) => (
               <button
                 key={stat.label}
                 type="button"
                 onClick={() => setTab(stat.go)}
-                className="card flex items-center justify-between p-5 text-left transition hover:border-[var(--brand)]"
+                className="interactive-press flex items-center justify-between p-4 text-left transition-colors hover:bg-[var(--surface-muted)] sm:p-5"
               >
                 <div>
-                  <div className="text-xs font-medium text-[var(--text-secondary)]">{stat.label}</div>
-                  <div className="mt-2 text-3xl font-bold">{stat.val}</div>
+                  <div className="eyebrow">{stat.label}</div>
+                  <div className="font-mono-meta mt-1.5 text-2xl font-bold">{stat.val}</div>
                 </div>
-                <div className="rounded-xl bg-[var(--surface-muted)] p-3">{stat.icon}</div>
+                {stat.icon}
               </button>
             ))}
           </div>
