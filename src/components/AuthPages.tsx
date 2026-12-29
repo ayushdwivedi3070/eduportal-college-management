@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Eye, EyeOff, GraduationCap, Loader2, Shield } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Loader2, Shield } from 'lucide-react';
 import { api, BRANCHES, SEMESTERS, setToken } from '../lib/api';
 import { User } from '../types';
+import { BrandLogo } from './BrandLogo';
 import { AuthView } from './LandingPage';
 
 interface AuthPagesProps {
@@ -105,9 +106,7 @@ export function AuthPages({ view, appMode = false, onNavigate, onAuthSuccess }: 
     <div className={`flex min-h-screen flex-col items-center justify-center bg-[var(--surface-bg)] px-5 ${appMode ? 'py-6' : 'py-10'}`}>
       {appMode && (
         <div className="animate-fade-up mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--brand)] text-white shadow-md">
-            <GraduationCap className="h-9 w-9" />
-          </div>
+          <BrandLogo size="lg" className="mb-3 shadow-md" />
           <h1 className="text-3xl font-extrabold tracking-tight">EduPortal</h1>
           <p className="eyebrow mt-1">COLLEGE MANAGEMENT APP</p>
         </div>
@@ -146,10 +145,11 @@ export function AuthPages({ view, appMode = false, onNavigate, onAuthSuccess }: 
         <div className="mb-6">
           {!appMode && (
             <div className="mb-4 flex items-center justify-between">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
-                {role === 'admin' ? <Shield className="h-5 w-5" /> : <GraduationCap className="h-5 w-5" />}
-              </div>
-              <span className="eyebrow">{role} portal</span>
+              <BrandLogo size="md" />
+              <span className="eyebrow flex items-center gap-1.5">
+                {role === 'admin' && <Shield className="h-3.5 w-3.5 text-[var(--brand)]" />}
+                {role} portal
+              </span>
             </div>
           )}
           <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>

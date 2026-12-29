@@ -16,6 +16,7 @@
     "desktop:build": "electron-builder --win"
   },
   "dependencies": {
+    "@capacitor/core": "^9.2.1",
     "@supabase/supabase-js": "^2.49.1",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
@@ -27,6 +28,8 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
     "@tailwindcss/vite": "^4.0.9",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
@@ -58,7 +61,10 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "EduPortal"
     }
   }
 }

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">EduPortal</string>
+    <string name="title_activity_main">EduPortal</string>
+    <string name="package_name">com.ayush.eduportal</string>
+    <string name="custom_url_scheme">com.ayush.eduportal</string>
+</resources>

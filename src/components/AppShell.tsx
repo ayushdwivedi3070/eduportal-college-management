@@ -2,13 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Bell,
   ChevronDown,
-  GraduationCap,
   LogOut,
   Menu,
   Search,
   X,
 } from 'lucide-react';
 import { User } from '../types';
+import { BrandLogo } from './BrandLogo';
 import { ThemeToggle } from './ThemeToggle';
 import { Modal } from './Modal';
 
@@ -160,9 +160,7 @@ export function AppShell({
         <div>
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 pb-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
-                <GraduationCap className="h-4 w-4" />
-              </div>
+              <BrandLogo size="md" />
               <div>
                 <div className="text-sm font-bold leading-tight">EduPortal</div>
                 <div className="eyebrow text-[10px]">{user.role}</div>

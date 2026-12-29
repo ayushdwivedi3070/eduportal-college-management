@@ -9,13 +9,13 @@ import {
   CheckCircle2,
   CreditCard,
   FileText,
-  GraduationCap,
   Megaphone,
   Plus,
   Shield,
   UserCheck,
   X,
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 import { ThemeToggle } from './ThemeToggle';
 
 export type AuthView =
@@ -168,9 +168,7 @@ export function LandingPage({ onNavigate, schemaReady }: LandingPageProps) {
       <header className="sticky top-0 z-20 border-b border-[var(--border-subtle)] bg-[var(--surface-card)]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 sm:px-8">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
-              <GraduationCap className="h-4 w-4" />
-            </div>
+            <BrandLogo size="md" />
             <span className="text-base font-bold tracking-tight">EduPortal</span>
             <span className="font-mono-meta hidden border-l border-[var(--border-subtle)] pl-2.5 text-[11px] text-[var(--text-secondary)] sm:inline">
               CAMPUS OS
@@ -495,7 +493,7 @@ export function LandingPage({ onNavigate, schemaReady }: LandingPageProps) {
         <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-3">
           <div>
             <div className="flex items-center gap-2 font-bold">
-              <GraduationCap className="h-4 w-4 text-[var(--brand)]" />
+              <BrandLogo size="sm" />
               <span>EduPortal</span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
