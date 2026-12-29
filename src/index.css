@@ -172,6 +172,20 @@ body {
   animation: fadeUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Hide visible scrollbars while preserving scroll behavior */
+html,
+body,
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .media-frame img {

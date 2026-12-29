@@ -290,7 +290,7 @@ export function AppShell({
       {/* Desktop Sidebar */}
       {sidebarOpen && (
         <aside className="hidden w-64 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--surface-card)] lg:block">
-          <div className="sticky top-0 h-screen overflow-y-auto">{renderNavContent(false)}</div>
+          <div className="no-scrollbar sticky top-0 h-screen overflow-y-auto">{renderNavContent(false)}</div>
         </aside>
       )}
 
