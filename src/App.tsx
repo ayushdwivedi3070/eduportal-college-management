@@ -7,9 +7,19 @@ import { StudentPortal } from './components/StudentPortal';
 import { TeacherPortal } from './components/TeacherPortal';
 import { AdminPortal } from './components/AdminPortal';
 
+export function isNativeAppMode(): boolean {
+  if (typeof window === 'undefined') return false;
+  return Boolean(
+    (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.() ||
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      new URLSearchParams(window.location.search).get('mode') === 'app'
+  );
+}
+
 export function App() {
+  const appMode = isNativeAppMode();
   const [user, setUser] = useState<User | null>(null);
-  const [view, setView] = useState<AuthView>('landing');
+  const [view, setView] = useState<AuthView>(() => (appMode ? 'student-login' : 'landing'));
   const [checking, setChecking] = useState(true);
   const [schemaReady, setSchemaReady] = useState<boolean | null>(null);
 
@@ -32,7 +42,7 @@ export function App() {
   const handleLogout = () => {
     setToken(null);
     setUser(null);
-    setView('landing');
+    setView(appMode ? 'student-login' : 'landing');
   };
 
   if (checking) {
@@ -53,11 +63,11 @@ export function App() {
     return <AdminPortal user={user} onUserUpdated={setUser} onLogout={handleLogout} />;
   }
 
-  if (view === 'landing') {
+  if (view === 'landing' && !appMode) {
     return <LandingPage onNavigate={setView} schemaReady={schemaReady} />;
   }
 
-  return <AuthPages view={view} onNavigate={setView} onAuthSuccess={setUser} />;
+  return <AuthPages view={view === 'landing' ? 'student-login' : view} appMode={appMode} onNavigate={setView} onAuthSuccess={setUser} />;
 }
 
 export default App;

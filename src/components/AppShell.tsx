@@ -146,6 +146,7 @@ export function AppShell({
     .toUpperCase();
 
   const currentItem = navItems.find((n) => n.id === activeTab);
+  const bottomNavItems = navItems.filter((n) => n.id !== 'profile').slice(0, 4);
 
   const renderNavContent = (isMobile = false) => {
     const sections: Array<{ key: 'MAIN' | 'TOOLS' | 'ACCOUNT'; label?: string }> = [
@@ -415,8 +416,44 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="animate-fade-up flex-1 p-5 lg:p-8">{children}</main>
+        <main className="animate-fade-up flex-1 p-5 pb-24 lg:p-8 lg:pb-8">{children}</main>
       </div>
+
+      {/* Mobile App Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--surface-card)]/95 backdrop-blur-md lg:hidden"
+      >
+        <div className="grid grid-cols-5">
+          {bottomNavItems.map((item) => {
+            const active = item.id === activeTab;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectTab(item.id)}
+                className={`interactive-press relative flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition ${
+                  active ? 'text-[var(--brand)]' : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                {active && (
+                  <span className="absolute top-0 h-0.5 w-8 rounded-full bg-[var(--brand)]" />
+                )}
+                {item.icon}
+                <span className="max-w-[64px] truncate">{item.label}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={openMobileDrawer}
+            className="interactive-press flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium text-[var(--text-secondary)]"
+          >
+            <Menu className="h-4 w-4" />
+            <span>More</span>
+          </button>
+        </div>
+      </nav>
 
       {/* Command Search Modal */}
       <Modal open={searchOpen} onClose={() => setSearchOpen(false)} title="Quick Navigation">

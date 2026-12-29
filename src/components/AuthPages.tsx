@@ -6,11 +6,12 @@ import { AuthView } from './LandingPage';
 
 interface AuthPagesProps {
   view: Exclude<AuthView, 'landing'>;
+  appMode?: boolean;
   onNavigate: (view: AuthView) => void;
   onAuthSuccess: (user: User) => void;
 }
 
-export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
+export function AuthPages({ view, appMode = false, onNavigate, onAuthSuccess }: AuthPagesProps) {
   const isRegister = view === 'student-register' || view === 'teacher-register';
   const role: 'student' | 'teacher' | 'admin' = view.startsWith('student')
     ? 'student'
@@ -101,16 +102,57 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
       : `Access your ${role} workspace`;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--surface-bg)] px-5 py-10">
-      <div className="card animate-fade-up w-full max-w-md p-6 sm:p-8">
-        <div className="mb-6">
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
-              {role === 'admin' ? <Shield className="h-5 w-5" /> : <GraduationCap className="h-5 w-5" />}
-            </div>
-            <span className="eyebrow">{role} portal</span>
+    <div className={`flex min-h-screen flex-col items-center justify-center bg-[var(--surface-bg)] px-5 ${appMode ? 'py-6' : 'py-10'}`}>
+      {appMode && (
+        <div className="animate-fade-up mb-6 flex flex-col items-center text-center">
+          <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--brand)] text-white shadow-md">
+            <GraduationCap className="h-9 w-9" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight">EduPortal</h1>
+          <p className="eyebrow mt-1">COLLEGE MANAGEMENT APP</p>
+        </div>
+      )}
+
+      <div className="card animate-fade-up w-full max-w-md p-6 sm:p-8">
+        {appMode && !isRegister && (
+          <div className="mb-5 grid grid-cols-3 gap-1.5 rounded-lg bg-[var(--surface-muted)] p-1">
+            {(
+              [
+                { id: 'student-login', label: 'Student' },
+                { id: 'teacher-login', label: 'Faculty' },
+                { id: 'admin-login', label: 'Admin' },
+              ] as const
+            ).map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => {
+                  setError('');
+                  setSuccessMsg('');
+                  onNavigate(r.id);
+                }}
+                className={`interactive-press rounded-md py-2 text-xs font-semibold transition ${
+                  view === r.id
+                    ? 'bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="mb-6">
+          {!appMode && (
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
+                {role === 'admin' ? <Shield className="h-5 w-5" /> : <GraduationCap className="h-5 w-5" />}
+              </div>
+              <span className="eyebrow">{role} portal</span>
+            </div>
+          )}
+          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">{subtitle}</p>
         </div>
 
@@ -293,14 +335,16 @@ export function AuthPages({ view, onNavigate, onAuthSuccess }: AuthPagesProps) {
               </button>
             </p>
           )}
-          <button
-            type="button"
-            onClick={() => onNavigate('landing')}
-            className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to home
-          </button>
+          {!appMode && (
+            <button
+              type="button"
+              onClick={() => onNavigate('landing')}
+              className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to home
+            </button>
+          )}
         </div>
       </div>
     </div>
